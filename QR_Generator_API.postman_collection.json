@@ -1,0 +1,437 @@
+{
+  "info": {
+    "_postman_id": "45882d51-5338-4df5-abed-709d61bee462",
+    "name": "QR Generator API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección para probar la API de generación de códigos QR (texto, URL, WiFi, geolocalización) con respuestas en stream (imagen) o URL firmada temporal."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost",
+      "type": "string",
+      "description": "Base URL del servicio (sin la barra final). Ej.: http://localhost o https://tu-dominio"
+    }
+  ],
+  "item": [
+    {
+      "name": "Main: /api/qrs (multi-tipo)",
+      "item": [
+        {
+          "name": "Generate QR (type=text) → stream PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"text\",\n  \"content\": \"Hola, Celaya!\",\n  \"size\": 300,\n  \"ecc\": \"M\",\n  \"format\": \"png\",\n  \"response\": \"stream\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate QR (type=url) → URL firmada (SVG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"url\",\n  \"content\": \"https://ejemplo.com\",\n  \"format\": \"svg\",\n  \"ecc\": \"Q\",\n  \"response\": \"url\",\n  \"expires_in\": 600\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Estructura JSON', function () { var j = pm.response.json(); pm.expect(j).to.have.property('url'); pm.expect(j).to.have.property('expires_at'); pm.environment.set('download_url', j.url); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate QR (type=wifi) → stream PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"wifi\",\n  \"wifi\": {\n    \"ssid\": \"CasaJudith\",\n    \"password\": \"superseguro\",\n    \"auth\": \"WPA2\",\n    \"hidden\": false\n  },\n  \"ecc\": \"H\",\n  \"size\": 320,\n  \"format\": \"png\",\n  \"response\": \"stream\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate QR (type=geo) → stream PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"geo\",\n  \"geo\": {\n    \"lat\": 20.523,\n    \"lng\": -100.815\n  },\n  \"size\": 300,\n  \"format\": \"png\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shortcuts: /api/qrs/[text|url|wifi|geo]",
+      "item": [
+        {
+          "name": "POST /api/qrs/text → stream",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/text",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "text"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hola mundo\",\n  \"size\": 300,\n  \"ecc\": \"M\",\n  \"format\": \"png\",\n  \"response\": \"stream\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/qrs/url → URL firmada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/url",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "url"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://judith.dev\",\n  \"format\": \"svg\",\n  \"ecc\": \"Q\",\n  \"response\": \"url\",\n  \"expires_in\": 300\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Estructura JSON', function () { var j = pm.response.json(); pm.expect(j).to.have.property('url'); pm.expect(j).to.have.property('expires_at'); pm.environment.set('download_url', j.url); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/qrs/wifi → stream",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/wifi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "wifi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ssid\": \"MiRed\",\n  \"password\": \"secreto123\",\n  \"auth\": \"WPA2\",\n  \"hidden\": false,\n  \"size\": 300,\n  \"ecc\": \"H\",\n  \"format\": \"png\",\n  \"response\": \"stream\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/qrs/geo → stream",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/geo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "geo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 20.523,\n  \"lng\": -100.815,\n  \"size\": 300,\n  \"format\": \"png\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Download (desde la última URL firmada)",
+      "item": [
+        {
+          "name": "GET {{download_url}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{download_url}}",
+              "host": [
+                "{{download_url}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Respuesta es imagen', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.match(/image\\\\/(png|svg\\+xml)/); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pruebas negativas",
+      "item": [
+        {
+          "name": "URL inválida → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/url",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "url"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"notaurl\",\n  \"response\": \"url\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error JSON con code y message', function () { var j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.have.property('code'); pm.expect(j.error).to.have.property('message'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tamaño fuera de rango → 413",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qrs/text",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "qrs",
+                "text"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"hola\",\n  \"size\": 5000\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

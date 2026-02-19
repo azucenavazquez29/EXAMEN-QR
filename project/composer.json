@@ -1,0 +1,19 @@
+{
+    "name": "root/project",
+    "autoload": {
+        "psr-4": {
+            "Root\\Project\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Azucena29",
+            "email": "Azucena29.laraa@gmail.com"
+        }
+    ],
+    "require": {
+        "endroid/qr-code": "^5.0",
+        "slim/slim": "^4.12",
+        "nyholm/psr7": "^1.8"
+    }
+}
